@@ -1,0 +1,63 @@
+# Visual Studio / VS Code (REST Client) / Rider ile adım adım deneyin.
+# docker compose (nginx, 2 replika): http://localhost:8080   |   dotnet run: http://localhost:5080
+@baseUrl = http://localhost:8080
+
+### 1) Etkinlikler (açılışta "Demo Konser" otomatik oluşturulur)
+GET {{baseUrl}}/api/events
+
+### 2) Etkinlik oluştur (yönetici) — Idempotency-Key isteğe bağlı
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+Idempotency-Key: 5f1c2a8e-1111-4c1a-9b1a-000000000001
+
+{
+  "name": "Yaz Festivali",
+  "venue": "Açıkhava Sahnesi, İstanbul",
+  "startsAt": "2027-07-15T18:00:00Z",
+  "sections": [
+    { "name": "A", "rows": 3, "seatsPerRow": 12, "price": 1500 },
+    { "name": "B", "rows": 6, "seatsPerRow": 20, "price": 900 }
+  ]
+}
+
+### 3) Koltuk haritası (yalnızca müsait koltuklar)
+@eventId = 00000000-0000-0000-0000-000000000000
+GET {{baseUrl}}/api/events/{{eventId}}/seats?status=Available
+
+### 4) Rezervasyon: koltukları tut (Idempotency-Key ZORUNLU)
+# Aynı isteği aynı anahtarla tekrar gönderin → aynı yanıt + "Idempotent-Replayed: true" (ikinci rezervasyon oluşmaz).
+# Aynı anahtarı farklı gövdeyle gönderin → 422 IDEMPOTENCY_KEY_REUSED.
+@seatId = 00000000-0000-0000-0000-000000000000
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+Idempotency-Key: 5f1c2a8e-2222-4c1a-9b1a-000000000001
+
+{
+  "eventId": "{{eventId}}",
+  "seatIds": ["{{seatId}}"],
+  "customerEmail": "ali@example.com"
+}
+
+### 5) Rezervasyon detayı
+@bookingId = 00000000-0000-0000-0000-000000000000
+GET {{baseUrl}}/api/bookings/{{bookingId}}
+
+### 6) Ödeme — cardToken: tok_visa | tok_declined | tok_timeout_once
+# tok_timeout_once: ilk deneme 503 döner (çekim yapıldı ama yanıt kayboldu).
+# Aynı Idempotency-Key ile tekrar gönderin → 200, biletler kesilir, TEK çekim.
+POST {{baseUrl}}/api/bookings/{{bookingId}}/payment
+Content-Type: application/json
+Idempotency-Key: 5f1c2a8e-3333-4c1a-9b1a-000000000001
+
+{
+  "cardToken": "tok_visa"
+}
+
+### 7) İptal (yalnızca ödenmemiş rezervasyon; tekrar çağrılabilir)
+POST {{baseUrl}}/api/bookings/{{bookingId}}/cancel
+
+### 8) Müşterinin rezervasyonları
+GET {{baseUrl}}/api/bookings?email=ali@example.com
+
+### 9) Gönderilen bildirimler (outbox → e-posta)
+GET {{baseUrl}}/api/notifications?email=ali@example.com

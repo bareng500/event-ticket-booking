@@ -1,0 +1,19 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# Yerel ortam / secret'lar
+.env
+appsettings.*.local.json
+
+# OS
+.DS_Store
+Thumbs.db

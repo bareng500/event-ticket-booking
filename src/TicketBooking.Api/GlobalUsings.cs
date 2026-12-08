@@ -1,0 +1,12 @@
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.Options;
+global using TicketBooking.Api.Common;
+global using TicketBooking.Api.Infrastructure.Idempotency;
+global using TicketBooking.Api.Infrastructure.Locking;
+global using TicketBooking.Api.Infrastructure.Outbox;
+global using TicketBooking.Api.Infrastructure.Persistence;
+global using TicketBooking.Api.Modules.Bookings;
+global using TicketBooking.Api.Modules.Events;
+global using TicketBooking.Api.Modules.Inventory;
+global using TicketBooking.Api.Modules.Notifications;
+global using TicketBooking.Api.Modules.Payments;

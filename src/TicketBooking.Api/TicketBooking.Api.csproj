@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>TicketBooking.Api</RootNamespace>
+    <!-- Yerel geliştirmede bağlantı dizeleri user-secrets'ta tutulur (depoya girmez). -->
+    <UserSecretsId>c6a4f1e2-7b3d-4e5a-9f10-2d8b6c4a1e77</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.21.0" />
+    <PackageReference Include="StackExchange.Redis" Version="2.13.23" />
+  </ItemGroup>
+
+</Project>
