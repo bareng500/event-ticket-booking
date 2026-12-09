@@ -333,3 +333,7 @@ USERS=50 ./scripts/race-demo.sh
 - Ödeme sağlayıcısı sahtedir ([`FakePaymentGateway`](src/TicketBooking.Api/Modules/Payments/PaymentGateway.cs)). Gerçek entegrasyonda webhook imza doğrulaması ve webhook olay kimliğiyle tekilleştirme (inbox) eklenmelidir.
 - Onaylanmış rezervasyonun iptali/iadesi kapsam dışıdır.
 - Otomatik testler henüz yok. Yol haritası: Testcontainers (PostgreSQL + Redis) ile eşzamanlılık ve entegrasyon testleri.
+
+## Lisans
+
+MIT lisansı ile dağıtılır; ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.
