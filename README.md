@@ -252,6 +252,8 @@ Hatalar RFC 7807 ProblemDetails biçimindedir; `code` alanı makine tarafından 
 
 | HTTP | `code` | Anlamı |
 |---|---|---|
+| 400 | `INVALID_*`, `*_REQUIRED`, `DUPLICATE_SECTION`, `TOO_MANY_SEATS` | Girdi doğrulama hatası; `title` alanı hangi kuralın ihlal edildiğini söyler |
+| 404 | `EVENT_NOT_FOUND`, `BOOKING_NOT_FOUND`, `SEAT_NOT_FOUND` | Kayıt bulunamadı |
 | 409 | `SEAT_LOCKED` | Koltuk şu anda başka bir istek tarafından işleniyor (dağıtık kilit) |
 | 409 | `SEAT_UNAVAILABLE` | Koltuk zaten tutulmuş / satılmış |
 | 409 | `SEAT_CONFLICT` | Optimistic concurrency çakışması |

@@ -29,6 +29,9 @@ public sealed class EventService(AppDbContext db, TimeProvider clock)
 
         foreach (var section in request.Sections)
         {
+            // "sections": [null] gibi bir gövde 500 yerine anlaşılır bir 400 dönsün.
+            if (section is null)
+                throw new BadRequestException("INVALID_SECTION", "Bölüm tanımı boş olamaz.");
             if (string.IsNullOrWhiteSpace(section.Name) || section.Name.Length > 50)
                 throw new BadRequestException("INVALID_SECTION", "Bölüm adı zorunludur (en fazla 50 karakter).");
             if (section.Rows is < 1 or > 50 || section.SeatsPerRow is < 1 or > 100)
