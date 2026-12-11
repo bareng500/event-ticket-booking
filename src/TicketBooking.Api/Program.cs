@@ -4,7 +4,24 @@ using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.Configure<TicketingOptions>(builder.Configuration.GetSection(TicketingOptions.SectionName));
+// Hatalı ayar (ör. 0 süre → PeriodicTimer istisnası, 0 koltuk sınırı → tüm rezervasyonlar reddedilir)
+// ilk istekte değil, uygulama açılırken anlaşılır bir mesajla yakalansın.
+builder.Services.AddOptions<TicketingOptions>()
+    .Bind(builder.Configuration.GetSection(TicketingOptions.SectionName))
+    .Validate(o => o.MaxSeatsPerBooking > 0, "Ticketing:MaxSeatsPerBooking 0'dan büyük olmalıdır.")
+    .Validate(o => !string.IsNullOrWhiteSpace(o.Currency), "Ticketing:Currency boş olamaz.")
+    .Validate(o => new[]
+        {
+            o.HoldDuration, o.SeatLockTtl, o.BookingLockTtl, o.HoldExpirationInterval, o.OutboxPollInterval,
+            o.PaymentReconciliationInterval, o.IdempotencyRetention, o.IdempotencyInProgressTimeout,
+            o.IdempotencyCleanupInterval
+        }.All(t => t > TimeSpan.Zero),
+        "Ticketing altındaki süre, TTL ve aralık ayarları 0'dan büyük olmalıdır.")
+    // Bekleme süresi 0 geçerlidir: kilit bir kez denenir, alınamazsa hemen 409 döner.
+    .Validate(o => o.SeatLockWait >= TimeSpan.Zero && o.BookingLockWait >= TimeSpan.Zero
+                   && o.PaymentReconciliationAge >= TimeSpan.Zero,
+        "Ticketing:SeatLockWait, BookingLockWait ve PaymentReconciliationAge negatif olamaz.")
+    .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
 
 // Bağlantı dizeleri dosyada TUTULMAZ: ortam değişkeni (ConnectionStrings__Postgres / ConnectionStrings__Redis),
