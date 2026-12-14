@@ -3,6 +3,7 @@ namespace TicketBooking.Api.Modules.Events;
 public sealed class EventService(AppDbContext db, TimeProvider clock)
 {
     private const int MaxSeatsPerEvent = 5000;
+    private const decimal MaxSeatPrice = 1_000_000m;
 
     public async Task<IReadOnlyList<EventResponse>> ListAsync(CancellationToken cancellationToken) =>
         await ProjectToResponse(db.Events.AsNoTracking().OrderBy(e => e.StartsAt))
@@ -36,8 +37,11 @@ public sealed class EventService(AppDbContext db, TimeProvider clock)
                 throw new BadRequestException("INVALID_SECTION", "Bölüm adı zorunludur (en fazla 50 karakter).");
             if (section.Rows is < 1 or > 50 || section.SeatsPerRow is < 1 or > 100)
                 throw new BadRequestException("INVALID_SECTION", $"'{section.Name}': sıra sayısı 1-50, sıradaki koltuk sayısı 1-100 olmalıdır.");
-            if (section.Price <= 0)
-                throw new BadRequestException("INVALID_PRICE", $"'{section.Name}': fiyat pozitif olmalıdır.");
+            // Fiyat sütunu numeric(12,2): fazla ondalık sessizce yuvarlanır, çok büyük değer ise
+            // veritabanında taşma hatasıyla 500'e dönüşürdü. Rezervasyon toplamının da sığması için üst sınır var.
+            if (section.Price <= 0 || section.Price > MaxSeatPrice || decimal.Round(section.Price, 2) != section.Price)
+                throw new BadRequestException("INVALID_PRICE",
+                    $"'{section.Name}': fiyat pozitif, en fazla {MaxSeatPrice:0} ve en çok 2 ondalık basamaklı olmalıdır.");
         }
 
         if (request.Sections.Select(s => s.Name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != request.Sections.Count)
