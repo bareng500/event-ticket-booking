@@ -263,7 +263,9 @@ Hatalar RFC 7807 ProblemDetails biçimindedir; `code` alanı makine tarafından 
 | 402 | `PAYMENT_DECLINED` | Kart reddedildi |
 | 503 | `PAYMENT_PROVIDER_UNAVAILABLE` | Sağlayıcı yanıt vermedi; aynı anahtarla tekrar deneyin |
 | 400 | `IDEMPOTENCY_KEY_REQUIRED` | `Idempotency-Key` başlığı eksik |
+| 400 | `IDEMPOTENCY_KEY_TOO_LONG` | `Idempotency-Key` 128 karakterden uzun |
 | 409 | `IDEMPOTENCY_REQUEST_IN_PROGRESS` | Aynı anahtarlı istek hâlâ işleniyor |
+| 413 | `PAYLOAD_TOO_LARGE` | Idempotency korumalı istekte gövde 256 KB'ı aşıyor (`Content-Length` olmayan chunked isteklerde de) |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | Anahtar farklı bir gövdeyle kullanılmış |
 
 ### Test kartları

@@ -70,6 +70,13 @@ public sealed class IdempotencyMiddleware(RequestDelegate next, IdempotencyStore
         }
 
         var fingerprint = await ComputeFingerprintAsync(context.Request, context.RequestAborted);
+        if (fingerprint is null)
+        {
+            await WriteProblemAsync(context, StatusCodes.Status413PayloadTooLarge, "PAYLOAD_TOO_LARGE",
+                "İstek gövdesi çok büyük.");
+            return;
+        }
+
         var begin = await store.TryBeginAsync(key, fingerprint, context.RequestAborted);
 
         switch (begin.Outcome)
@@ -153,11 +160,23 @@ public sealed class IdempotencyMiddleware(RequestDelegate next, IdempotencyStore
         return TypedResults.Problem(problem).ExecuteAsync(context);
     }
 
-    private static async Task<string> ComputeFingerprintAsync(HttpRequest request, CancellationToken cancellationToken)
+    /// <returns>Parmak izi; gövde <see cref="MaxBodyBytes"/> sınırını aşıyorsa <c>null</c>.</returns>
+    private static async Task<string?> ComputeFingerprintAsync(HttpRequest request, CancellationToken cancellationToken)
     {
         request.EnableBuffering();
         using var body = new MemoryStream();
-        await request.Body.CopyToAsync(body, cancellationToken);
+
+        // Content-Length başlığı olmayan (chunked) isteklerde InvokeAsync'teki kontrol devreye girmez;
+        // sınır gövde okunurken uygulanır ki büyük bir gövde tamamen belleğe okunmasın.
+        var chunk = new byte[16 * 1024];
+        int read;
+        while ((read = await request.Body.ReadAsync(chunk, cancellationToken)) > 0)
+        {
+            body.Write(chunk, 0, read);
+            if (body.Length > MaxBodyBytes)
+                return null;
+        }
+
         request.Body.Position = 0;
 
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
