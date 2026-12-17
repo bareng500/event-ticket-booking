@@ -28,9 +28,10 @@ public static class BookingEndpoints
                 TypedResults.Ok(await bookings.GetAsync(bookingId, ct)))
             .WithSummary("Rezervasyon detayı (koltuklar, biletler, ödemeler)");
 
-        group.MapGet("/", async (string email, BookingService bookings, CancellationToken ct) =>
+        group.MapGet("/", async (string? email, BookingService bookings, CancellationToken ct) =>
                 TypedResults.Ok(await bookings.ListByCustomerAsync(email, ct)))
-            .WithSummary("Bir müşterinin son rezervasyonları (?email=...)");
+            .WithSummary("Bir müşterinin son rezervasyonları (?email=... zorunlu)")
+            .ProducesProblem(StatusCodes.Status400BadRequest);
 
         group.MapPost("/{bookingId:guid}/cancel", async (Guid bookingId, BookingService bookings, CancellationToken ct) =>
                 TypedResults.Ok(await bookings.CancelAsync(bookingId, ct)))

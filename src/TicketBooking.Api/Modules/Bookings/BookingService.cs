@@ -108,8 +108,15 @@ public sealed class BookingService(
         return ToResponse(booking, booking.Event.Name, payments);
     }
 
-    public async Task<IReadOnlyList<BookingResponse>> ListByCustomerAsync(string email, CancellationToken cancellationToken)
+    /// <summary>Müşterinin en yeni 50 rezervasyonu. E-posta, oluşturmadaki gibi kırpılıp küçük harfe çevrilerek aranır.</summary>
+    public async Task<IReadOnlyList<BookingResponse>> ListByCustomerAsync(string? email, CancellationToken cancellationToken)
     {
+        // Parametre eksikse çerçevenin bağlama hatası (Development'ta "gövde geçerli JSON olmalı" mesajı,
+        // diğer ortamlarda code alanı olmayan bir 400) yerine diğer doğrulamalar gibi ProblemDetails + code dönülür;
+        // boşluktan ibaret değer de sessizce boş liste döndürmez.
+        if (string.IsNullOrWhiteSpace(email))
+            throw new BadRequestException("EMAIL_REQUIRED", "email sorgu parametresi zorunludur (ör. /api/bookings?email=ali@example.com).");
+
         var normalized = email.Trim().ToLowerInvariant();
         var bookings = await db.Bookings
             .AsNoTracking()

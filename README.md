@@ -243,7 +243,7 @@ user-secrets yerine `ConnectionStrings__Postgres` / `ConnectionStrings__Redis` o
 | GET | `/api/events/{eventId}/seats?status=Available` | Koltuk haritası | – |
 | POST | `/api/bookings` | Koltukları tut, `Pending` rezervasyon oluştur | **zorunlu** |
 | GET | `/api/bookings/{bookingId}` | Rezervasyon (koltuklar, biletler, ödemeler) | – |
-| GET | `/api/bookings?email=` | Müşterinin rezervasyonları | – |
+| GET | `/api/bookings?email=` | Müşterinin son 50 rezervasyonu (`email` zorunlu, yoksa `400 EMAIL_REQUIRED`) | – |
 | POST | `/api/bookings/{bookingId}/payment` | Öde, biletleri kes | **zorunlu** |
 | POST | `/api/bookings/{bookingId}/cancel` | Ödenmemiş rezervasyonu iptal et | – (doğal olarak idempotent) |
 | GET | `/api/notifications?email=` | Gönderilen bildirimler | – |
